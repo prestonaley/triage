@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Urgent Care Patient Triage</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#8b1a1a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.ipad{background:#111111;border-radius:28px;padding:18px;width:100%;max-width:580px;box-shadow:0 12px 48px rgba(0,0,0,0.7);}
+.screen{background:#f7f4f4;border-radius:16px;min-height:640px;display:none;flex-direction:column;overflow:hidden;}
+.screen.active{display:flex;}
+.hdr{background:#8b1a1a;padding:18px 24px 14px;flex-shrink:0;}
+.hdr-sub{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.55);margin-bottom:4px;}
+.hdr-title{font-size:20px;font-weight:700;color:#fff;}
+.body{flex:1;padding:18px 20px;display:flex;flex-direction:column;overflow-y:auto;}
+.ftr{padding:12px 20px;border-top:2px solid #e8dede;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;flex-shrink:0;}
+.dots{display:flex;gap:6px;padding:10px 24px;background:#f7f4f4;flex-shrink:0;}
+.dot{width:10px;height:10px;border-radius:50%;background:#d4c8c8;}
+.dot.a{background:#c0000a;}.dot.d{background:#e88888;}
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+.sb{border:2px solid #ddd0d0;border-radius:10px;background:#fff;padding:10px 4px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.sb:hover{border-color:#c0000a;background:#fff5f5;}
+.sb.sel{border-color:#7b0000;background:#7b0000;}
+.sl{font-size:11px;font-weight:700;color:#2a1010;line-height:1.3;display:block;}
+.sb.sel .sl{color:#fff;}
+.vc{flex:1;border:2px solid #ddd0d0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px;cursor:pointer;gap:12px;background:#fff;}
+.vc:hover{border-color:#c0000a;background:#fff5f5;}
+.vi{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;}
+.ill .vi{background:#fde8e8;}.inj .vi{background:#fff3e0;}
+.fdinp{width:100%;border:2px solid #ddd0d0;border-radius:10px;padding:11px 14px;font-size:15px;color:#111;background:#fff;margin-bottom:14px;outline:none;}
+.fdinp:focus{border-color:#c0000a;}
+.sexbtn{flex:1;border:2px solid #ddd0d0;border-radius:10px;padding:12px 6px;background:#fff;cursor:pointer;font-size:15px;font-weight:700;color:#2a1010;}
+.btn-p{background:#c0000a;border:none;border-radius:50px;padding:13px 30px;cursor:pointer;}
+.btn-p:disabled{background:#c8b0b0;cursor:not-allowed;}
+.btn-b{background:#fff;border:2px solid #c8b0b0;border-radius:50px;padding:10px 18px;cursor:pointer;}
+.ob{display:inline-block;font-size:12px;font-weight:700;color:#7b0000;background:#ffe8e8;border-radius:8px;padding:5px 10px;margin-bottom:12px;}
+.tc{border-radius:12px;padding:14px 16px;margin-bottom:10px;cursor:pointer;display:flex;align-items:flex-start;gap:12px;}
+.tc.acc{background:#e6f5ec;border:2px solid #2e8b57;}
+.tc.dec{background:#f5f0f0;border:2px solid #d4c0c0;}
+.ts{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;display:inline-block;margin-top:6px;}
+.acc .ts{background:#2e8b57;color:#fff;}.dec .ts{background:#a08080;color:#fff;}
+.stag{display:inline-block;border-radius:6px;padding:3px 8px;margin-top:4px;margin-left:4px;}
+.acc .stag{background:#d0ead8;border:1px solid #2e8b57;}.dec .stag{background:#ede8e8;border:1px solid #c8b0b0;}
+.warn{background:#fff8e1;border:2px solid #f0b429;border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;gap:8px;align-items:flex-start;}
+.ctag-p{background:#7b0000;border-radius:20px;padding:6px 16px;display:inline-block;}
+.ctag-s{background:#f5d0d0;border-radius:20px;padding:5px 12px;display:inline-block;}
+.ctag-t{border-radius:20px;padding:5px 12px;display:inline-block;background:#d4edda;border:1.5px solid #2e8b57;}
+.welcome-body{align-items:center;justify-content:center;text-align:center;gap:20px;background:#fdf0f0;}
+.confirm-body{align-items:center;justify-content:center;text-align:center;gap:14px;background:#fdf0f0;padding:24px 20px;}
+</style>
+</head>
+<body>
+<div class="ipad">
+
+<!-- STAFF -->
+<div class="screen active" id="s0">
+  <div class="hdr"><div class="hdr-sub">Staff Only</div><div class="hdr-title">Patient Registration</div></div>
+  <div class="body" style="background:#faf4f4;">
+    <div style="display:inline-block;background:#fae8e8;border:1.5px solid #e8b0b0;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:#c0000a;margin-bottom:14px;">🔒 FRONT DESK / MA USE ONLY</div>
+    <span style="font-size:13px;font-weight:700;color:#333;margin-bottom:5px;display:block;">Patient Full Name</span>
+    <input class="fdinp" id="fd-name" type="text" placeholder="First Last">
+    <div style="display:flex;gap:12px;">
+      <div style="flex:1;"><span style="font-size:13px;font-weight:700;color:#333;margin-bottom:5px;display:block;">Date of Birth</span><input class="fdinp" id="fd-dob" type="date" oninput="calcAge()"></div>
+      <div style="flex:1;"><span style="font-size:13px;font-weight:700;color:#333;margin-bottom:5px;display:block;">Age</span><input class="fdinp" id="fd-age" type="text" placeholder="Auto-filled" readonly style="background:#eef2f7;color:#555;"></div>
+    </div>
+    <span style="font-size:13px;font-weight:700;color:#333;margin-bottom:8px;display:block;">Sex</span>
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+      <button class="sexbtn" id="sx-M" onclick="setSex('M')">Male</button>
+      <button class="sexbtn" id="sx-F" onclick="setSex('F')">Female</button>
+      <button class="sexbtn" id="sx-O" onclick="setSex('O')">Other</button>
+    </div>
+    <div style="background:#fff3cd;border:1.5px solid #f0c040;border-radius:8px;padding:9px 12px;">
+      <span style="font-size:12px;color:#7a5000;font-weight:600;">⚠ Verify patient identity before handing iPad to patient.</span>
+    </div>
+  </div>
+  <div class="ftr"><div></div><button class="btn-p" onclick="handOff()"><span style="font-size:15px;font-weight:700;color:#fff;display:block;">Hand to Patient →</span></button></div>
+</div>
+
+<!-- WELCOME -->
+<div class="screen" id="s1">
+  <div class="hdr"><div class="hdr-sub">Urgent Care</div><div class="hdr-title">Patient Check-In</div></div>
+  <div class="body welcome-body">
+    <div style="width:72px;height:72px;background:#c0000a;border-radius:50%;display:flex;align-items:center;justify-content:center;">
+      <svg viewBox="0 0 24 24" style="width:36px;height:36px;fill:#fff;"><path d="M12 2a5 5 0 1 0 0 10A5 5 0 0 0 12 2zm0 12c-5.33 0-8 2.67-8 4v2h16v-2c0-1.33-2.67-4-8-4z"/></svg>
+    </div>
+    <div style="font-size:12px;color:#555;letter-spacing:2px;text-transform:uppercase;">Welcome</div>
+    <div id="wname" style="font-size:30px;font-weight:700;color:#0d1f33;">Patient</div>
+    <div style="font-size:14px;color:#555;max-width:260px;line-height:1.6;">We have a few quick questions before you see the care team.</div>
+    <button class="btn-p" onclick="goTo('s-emerg')" style="padding:18px 52px;"><span style="font-size:19px;font-weight:700;color:#fff;display:block;line-height:1;">Tap here to start</span></button>
+  </div>
+</div>
+
+<!-- EMERGENCY SCREEN -->
+<div class="screen" id="s-emerg">
+  <div class="hdr" style="background:#7b0000;">
+    <div class="hdr-sub" style="color:rgba(255,255,255,0.7);">Before we begin</div>
+    <div class="hdr-title" style="font-size:16px;line-height:1.4;">Are any of these symptoms bringing you in today?<br><span style="font-size:12px;font-weight:400;opacity:0.85;">Tap any that apply — select all that match</span></div>
+  </div>
+  <div class="body" style="padding:14px 16px;background:#fff5f5;gap:8px;">
+    <div style="font-size:12px;color:#7b0000;font-weight:600;background:#ffd6d6;border-radius:8px;padding:8px 12px;margin-bottom:4px;">⚠ These symptoms may require immediate attention. Please be honest.</div>
+    <div id="emerg-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+  <div class="ftr" style="justify-content:space-between;">
+    <button class="btn-b" onclick="goTo('s1')"><span style="font-size:13px;font-weight:600;color:#333;">← Back</span></button>
+    <button id="emerg-none-btn" onclick="emergNone()" style="background:#c0000a;border:none;border-radius:50px;padding:12px 22px;cursor:pointer;"><span style="font-size:14px;font-weight:700;color:#fff;display:block;">None of these → Continue</span></button>
+  </div>
+</div>
+
+<!-- EMERGENCY ALERT -->
+<div class="screen" id="s-emerg-alert">
+  <div class="hdr" style="background:#7b0000;">
+    <div class="hdr-sub" style="color:rgba(255,255,255,0.7);">Urgent</div>
+    <div class="hdr-title">Please alert staff now</div>
+  </div>
+  <div class="body" style="align-items:center;justify-content:center;text-align:center;gap:18px;background:#fff5f5;padding:28px 20px;">
+    <div style="font-size:64px;line-height:1;">🚨</div>
+    <div style="font-size:22px;font-weight:800;color:#7b0000;line-height:1.3;">You may be having a medical emergency</div>
+    <div style="background:#ffe0e0;border:2px solid #c0392b;border-radius:14px;padding:18px 20px;max-width:320px;">
+      <div style="font-size:15px;font-weight:700;color:#7b0000;line-height:1.7;">Please hand this iPad to the <strong>front desk immediately</strong> so a medical provider can quickly assess you and make sure you are stable.</div>
+    </div>
+    <div style="font-size:13px;color:#888;max-width:280px;line-height:1.6;margin-top:4px;">Your symptoms may require urgent evaluation. Please do not sit down — bring this to a staff member right away.</div>
+    <div id="emerg-selected-list" style="width:100%;max-width:320px;margin-top:4px;"></div>
+    <div style="margin-top:8px;border-top:1px solid #f0c8c8;padding-top:14px;width:100%;max-width:320px;text-align:center;">
+      <div style="font-size:10px;color:#bbb;font-style:italic;margin-bottom:6px;">Tapped by mistake?</div>
+      <button onclick="goTo('s-emerg')" style="background:none;border:1px solid #d4b0b0;border-radius:6px;padding:6px 16px;cursor:pointer;"><span style="font-size:11px;font-weight:600;color:#b08080;display:block;">← Go back</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- VISIT TYPE -->
+<div class="screen" id="s2">
+  <div class="hdr"><div class="hdr-sub">Step 1 of 5</div><div class="hdr-title">What brings you in today?</div></div>
+  <div class="dots"><div class="dot a"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="body" style="padding-top:18px;">
+    <div style="font-size:14px;color:#444;font-weight:500;margin-bottom:18px;">Tap the option that best describes your visit</div>
+    <div style="display:flex;gap:16px;flex:1;">
+      <div class="vc ill" onclick="setVisit('illness')"><div class="vi">🤒</div><div style="font-size:20px;font-weight:700;color:#0d1f33;">Illness</div><div style="font-size:12px;color:#555;text-align:center;line-height:1.5;">Feeling sick or unwell</div></div>
+      <div class="vc inj" onclick="setVisit('injury')"><div class="vi">🩹</div><div style="font-size:20px;font-weight:700;color:#0d1f33;">Injury</div><div style="font-size:12px;color:#555;text-align:center;line-height:1.5;">Hurt or physically injured</div></div>
+    </div>
+  </div>
+  <div class="ftr"><div></div><div></div></div>
+</div>
+
+<!-- CHIEF COMPLAINT -->
+<div class="screen" id="s3">
+  <div class="hdr"><div class="hdr-sub">Step 2 of 5</div><div class="hdr-title" style="font-size:17px;line-height:1.3;">What is your chief complaint?<br><span style="font-size:13px;font-weight:400;opacity:0.85;">Select what is bothering you most today</span></div></div>
+  <div class="dots"><div class="dot d"></div><div class="dot a"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="body" style="padding-top:12px;">
+    <div class="ob">⚠ Select ONE symptom only — your main complaint</div>
+    <div class="sgrid" id="cgrid"></div>
+  </div>
+  <div class="ftr">
+    <button class="btn-b" onclick="goTo('s2')"><span style="font-size:13px;font-weight:600;color:#333;">← Back</span></button>
+    <div style="font-size:13px;font-weight:600;color:#333;">Selected: <span id="cnum" style="color:#c0000a;">0</span> of 1</div>
+    <button class="btn-p" id="cnext" onclick="toSec()" disabled><span style="font-size:15px;font-weight:700;color:#fff;display:block;">Continue →</span></button>
+  </div>
+</div>
+
+<!-- SECONDARY -->
+<div class="screen" id="s4">
+  <div class="hdr"><div class="hdr-sub">Step 3 of 6</div><div id="sechdr" class="hdr-title" style="font-size:15px;line-height:1.4;">Other symptoms</div></div>
+  <div class="dots"><div class="dot d"></div><div class="dot d"></div><div class="dot a"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="body" style="padding-top:12px;">
+    <div style="font-size:13px;color:#444;font-weight:500;margin-bottom:12px;">Tap all that apply. You may select more than one.</div>
+    <div class="sgrid" id="sgrid"></div>
+  </div>
+  <div class="ftr">
+    <button class="btn-b" onclick="goTo('s3')"><span style="font-size:13px;font-weight:600;color:#333;">← Back</span></button>
+    <div style="font-size:13px;font-weight:600;color:#333;">Selected: <span id="snum" style="color:#c0000a;">0</span></div>
+    <button class="btn-p" onclick="goTo('s-pain')"><span style="font-size:15px;font-weight:700;color:#fff;display:block;">Continue →</span></button>
+  </div>
+</div>
+
+<!-- PAIN & DURATION -->
+<div class="screen" id="s-pain">
+  <div class="hdr"><div class="hdr-sub">Step 4 of 6</div><div class="hdr-title">Pain & Duration</div></div>
+  <div class="dots"><div class="dot d"></div><div class="dot d"></div><div class="dot d"></div><div class="dot a"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="body" style="padding-top:16px;gap:20px;">
+
+    <!-- PAIN SCALE -->
+    <div>
+      <div style="font-size:14px;font-weight:700;color:#2a1010;margin-bottom:4px;">Pain / Severity</div>
+      <div style="font-size:12px;color:#666;margin-bottom:12px;">How would you rate your pain or discomfort right now?</div>
+      <div style="display:grid;grid-template-columns:repeat(11,1fr);gap:4px;" id="pain-grid"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;padding:0 2px;">
+        <span style="font-size:10px;color:#2e8b57;font-weight:600;">No pain</span>
+        <span style="font-size:10px;color:#c0392b;font-weight:600;">Worst pain</span>
+      </div>
+      <div id="pain-label" style="text-align:center;margin-top:8px;font-size:13px;color:#888;font-style:italic;">None selected</div>
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="border-top:1.5px solid #dde5ee;"></div>
+
+    <!-- DURATION -->
+    <div>
+      <div style="font-size:14px;font-weight:700;color:#2a1010;margin-bottom:4px;">When did your first symptom start?</div>
+      <div style="font-size:12px;color:#666;margin-bottom:12px;">Tap the best answer.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;" id="dur-grid"></div>
+    </div>
+
+  </div>
+  <div class="ftr">
+    <button class="btn-b" onclick="goTo('s4')"><span style="font-size:13px;font-weight:600;color:#333;">← Back</span></button>
+    <button class="btn-p" id="pain-next" onclick="toTests()" disabled style="background:#aabbcc;cursor:not-allowed;"><span style="font-size:15px;font-weight:700;color:#fff;display:block;">Continue →</span></button>
+  </div>
+</div>
+
+<!-- TESTS -->
+<div class="screen" id="s5">
+  <div class="hdr"><div class="hdr-sub">Step 5 of 6</div><div class="hdr-title">Recommended Tests</div></div>
+  <div class="dots"><div class="dot d"></div><div class="dot d"></div><div class="dot d"></div><div class="dot d"></div><div class="dot a"></div><div class="dot"></div></div>
+  <div class="body" style="padding-top:12px;" id="tbody"></div>
+  <div class="ftr">
+    <button class="btn-b" onclick="goTo('s-pain')"><span style="font-size:13px;font-weight:600;color:#333;">← Back</span></button>
+    <button class="btn-p" onclick="toConfirm()"><span style="font-size:15px;font-weight:700;color:#fff;display:block;">Finish →</span></button>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="screen" id="s6">
+  <div class="hdr"><div class="hdr-sub">Step 6 of 6</div><div class="hdr-title">All Done!</div></div>
+  <div class="dots"><div class="dot d"></div><div class="dot d"></div><div class="dot d"></div><div class="dot d"></div><div class="dot d"></div><div class="dot a"></div></div>
+  <div class="body confirm-body">
+    <div style="font-size:52px;">✅</div>
+    <div style="font-size:21px;font-weight:700;color:#145a32;">Thank you for completing check-in!</div>
+    <div style="font-size:14px;color:#1a0808;line-height:1.7;max-width:300px;font-weight:500;background:#d4edda;border-radius:12px;padding:14px 16px;border:2px solid #2e8b57;">
+      📋 Please return this iPad to the <strong>front desk</strong> so we can bring you back to be seen by the <strong>medical assistant</strong> and <strong>medical provider</strong>.
+    </div>
+
+    <!-- MA QUICK-READ SUMMARY -->
+    <div style="width:100%;max-width:400px;background:#2a1010;border-radius:14px;padding:14px 16px;margin-top:4px;">
+      <div style="font-size:10px;font-weight:700;color:#e88888;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;">🩺 MA Summary — Staff Only</div>
+      <div id="ma-summary" style="font-size:13px;color:#f5e8e8;line-height:1.9;"></div>
+    </div>
+
+    <div style="width:100%;max-width:360px;text-align:center;margin-top:4px;">
+      <div style="font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Chief complaint</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;" id="cc"></div>
+      <div id="sl2" style="font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:1px;margin:10px 0 6px;">Additional symptoms</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;" id="cs"></div>
+      <div id="tl" style="font-size:11px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:1px;margin:10px 0 6px;">Tests accepted</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;" id="ct"></div>
+    </div>
+    <div style="margin-top:12px;border-top:1px solid #c8dbc8;padding-top:12px;width:100%;max-width:360px;text-align:center;">
+      <div style="font-size:10px;color:#888;font-style:italic;margin-bottom:6px;">⚠ Staff use only — do not tap unless instructed</div>
+      <button onclick="restart()" style="background:none;border:1px solid #b0b8c0;border-radius:6px;padding:6px 14px;cursor:pointer;"><span style="font-size:11px;font-weight:600;color:#8a9aaa;display:block;">↺ Start Over (Staff Only)</span></button>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+const EMERG_SYMPTOMS=[
+  {i:'❤️',l:'Sudden chest pain or pressure (without cough, fever, or sick symptoms)'},
+  {i:'😶',l:'One-sided facial drooping or numbness/weakness'},
+  {i:'🐝',l:'Severe allergic reaction (throat tightening, tongue swelling)'},
+  {i:'🫁',l:'Severe shortness of breath or inability to breathe'},
+  {i:'🩸',l:'Uncontrollable bleeding or hemorrhage'},
+  {i:'🌡️',l:'Fever over 103°F at any point today'},
+  {i:'😵',l:'Any loss of consciousness or severe confusion'},
+  {i:'🤯',l:'Worst headache of your life (sudden, severe)'},
+  {i:'😣',l:'Stiff neck with sensitivity to light'},
+  {i:'💀',l:'Feeling of impending doom or that something is very wrong'},
+];
+let emergSelected=new Set();
+function initEmergScreen(){
+  emergSelected=new Set();
+  const list=document.getElementById('emerg-list');list.innerHTML='';
+  EMERG_SYMPTOMS.forEach((s,idx)=>{
+    const row=document.createElement('div');
+    row.id='emerg-row-'+idx;
+    row.style.cssText='display:flex;align-items:center;gap:12px;background:#f0f0f0;border:2px solid #d0d0d0;border-radius:12px;padding:12px 14px;cursor:pointer;transition:all 0.15s;';
+    row.innerHTML='<span style="font-size:24px;flex-shrink:0;">'+s.i+'</span>'
+      +'<span style="font-size:13px;font-weight:600;color:#555;line-height:1.4;">'+s.l+'</span>'
+      +'<span id="emerg-check-'+idx+'" style="margin-left:auto;font-size:18px;flex-shrink:0;"></span>';
+    row.onclick=()=>toggleEmerg(idx,s.l,row);
+    list.appendChild(row);
+  });
+}
+function toggleEmerg(idx,lbl,row){
+  if(emergSelected.has(lbl)){
+    emergSelected.delete(lbl);
+    row.style.background='#f0f0f0';row.style.borderColor='#d0d0d0';
+    row.querySelector('span:last-child').textContent='';
+    row.querySelectorAll('span')[1].style.color='#555';
+  } else {
+    emergSelected.add(lbl);
+    row.style.background='#ffe0e0';row.style.borderColor='#c0392b';
+    row.querySelector('span:last-child').textContent='✓';
+    row.querySelectorAll('span')[1].style.color='#7b0000';
+    showEmergAlert();
+  }
+}
+function showEmergAlert(){
+  const el=document.getElementById('emerg-selected-list');
+  el.innerHTML='<div style="font-size:11px;font-weight:700;color:#7b0000;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Symptoms flagged:</div>'
+    +Array.from(emergSelected).map(s=>'<div style="background:#ffe0e0;border:1px solid #c0392b;border-radius:20px;padding:5px 14px;display:inline-block;margin:3px;font-size:12px;font-weight:600;color:#7b0000;">'+s+'</div>').join('');
+  goTo('s-emerg-alert');
+}
+function emergNone(){
+  emergSelected=new Set();
+  goTo('s2');
+}
+
+const ILL=[
+  {i:'🌡️',l:'Fever'},{i:'😰',l:'Chills'},{i:'😮‍💨',l:'Cough'},{i:'🤧',l:'Runny nose'},
+  {i:'👃',l:'Congestion'},{i:'😩',l:'Sore throat'},{i:'💪',l:'Body aches'},{i:'😫',l:'Fatigue'},
+  {i:'🫁',l:'Shortness of breath'},{i:'❤️',l:'Chest pain/pressure'},{i:'🤢',l:'Nausea'},{i:'🤮',l:'Vomiting'},
+  {i:'🚽',l:'Diarrhea'},{i:'🌀',l:'Dizziness'},{i:'🤕',l:'Headache'},{i:'👁️',l:'Eye issues'},
+  {i:'👂',l:'Ear pain'},{i:'🦷',l:'Tooth pain'},{i:'🩹',l:'Skin rash/sores'},{i:'🚿',l:'Urinary/bowel changes'},
+  {i:'🫃',l:'Abdominal pain'},{i:'😣',l:'Back pain'},{i:'🦵',l:'Joint pain'},{i:'😶‍🌫️',l:'Confusion'},{i:'💊',l:'Other'}
+];
+const INJ=[
+  {i:'🩸',l:'Bleeding'},{i:'✂️',l:'Laceration (Cut)'},{i:'🟣',l:'Bruising'},{i:'🔥',l:'Burn'},
+  {i:'🦴',l:'Possible fracture'},{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'😖',l:'Cramping'},
+  {i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'😵',l:'Fainting'},{i:'👁️',l:'Eye injury'},
+  {i:'🧠',l:'Head injury'},{i:'🫀',l:'Chest injury'},{i:'🫃',l:'Abdominal injury'},
+  {i:'🦵',l:'Leg injury'},{i:'💪',l:'Arm injury'},{i:'🖐️',l:'Hand injury'},
+  {i:'🦶',l:'Foot injury'},{i:'🔩',l:'Foreign body'},{i:'🐝',l:'Bite/sting'},
+  {i:'☠️',l:'Possible poisoning'},{i:'🥴',l:'Dislocation'},{i:'🩹',l:'Skin wound'},{i:'💊',l:'Other'}
+];
+const REL={
+  'Fever':[{i:'😰',l:'Chills'},{i:'💪',l:'Body aches'},{i:'🤕',l:'Headache'},{i:'😫',l:'Fatigue'},{i:'🤢',l:'Nausea'},{i:'🤮',l:'Vomiting'},{i:'😮‍💨',l:'Cough'},{i:'😩',l:'Sore throat'},{i:'🤧',l:'Runny nose'},{i:'👃',l:'Sinus congestion'},{i:'🫁',l:'Chest congestion'},{i:'🌀',l:'Dizziness'},{i:'🚽',l:'Diarrhea'},{i:'🩹',l:'Rash'},{i:'🚿',l:'Urinary problems'},{i:'👁️',l:'Eye redness'},{i:'👂',l:'Ear pain'},{i:'🫃',l:'Abdominal pain'},{i:'😣',l:'Back pain'},{i:'😶‍🌫️',l:'Confusion'}],
+  'Chills':[{i:'🌡️',l:'Fever'},{i:'💪',l:'Body aches'},{i:'😫',l:'Fatigue'},{i:'🤕',l:'Headache'},{i:'🤢',l:'Nausea'},{i:'🤮',l:'Vomiting'},{i:'😮‍💨',l:'Cough'},{i:'😩',l:'Sore throat'},{i:'🤧',l:'Runny nose'},{i:'🩹',l:'Rash'},{i:'🌀',l:'Dizziness'},{i:'🚽',l:'Diarrhea'},{i:'😶‍🌫️',l:'Confusion'},{i:'😣',l:'Back pain'},{i:'🚿',l:'Urinary problems'},{i:'🫃',l:'Abdominal pain'},{i:'💧',l:'Sweating'},{i:'🦵',l:'Joint pain'},{i:'🔴',l:'Skin sores'},{i:'👂',l:'Ear pain'}],
+  'Cough':[{i:'😩',l:'Sore throat'},{i:'🌡️',l:'Fever'},{i:'🤧',l:'Runny nose'},{i:'👃',l:'Sinus congestion'},{i:'🫁',l:'Chest congestion'},{i:'🌬️',l:'Shortness of breath'},{i:'😰',l:'Chills'},{i:'💪',l:'Body aches'},{i:'😫',l:'Fatigue'},{i:'❤️',l:'Chest pain'},{i:'🎵',l:'Wheezing'},{i:'🤢',l:'Nausea'},{i:'🤕',l:'Headache'},{i:'👁️',l:'Watery eyes'},{i:'🩸',l:'Coughing blood'},{i:'🌀',l:'Dizziness'},{i:'😣',l:'Back pain'},{i:'🤮',l:'Post-nasal drip'},{i:'👂',l:'Ear pressure'},{i:'🩹',l:'Rash'}],
+  'Runny nose':[{i:'👃',l:'Congestion'},{i:'😩',l:'Sore throat'},{i:'😮‍💨',l:'Cough'},{i:'🤕',l:'Headache'},{i:'👁️',l:'Watery/itchy eyes'},{i:'🌡️',l:'Fever'},{i:'😫',l:'Fatigue'},{i:'👂',l:'Ear pressure'},{i:'🤧',l:'Sneezing'},{i:'🌸',l:'Loss of smell'},{i:'🍽️',l:'Loss of taste'},{i:'😰',l:'Chills'},{i:'💪',l:'Body aches'},{i:'🤢',l:'Nausea'},{i:'🌀',l:'Dizziness'},{i:'😣',l:'Facial pain/pressure'},{i:'🩹',l:'Rash'},{i:'😶‍🌫️',l:'Difficulty breathing'},{i:'🤕',l:'Sinus pressure'},{i:'😩',l:'Post-nasal drip'}],
+  'Congestion':[{i:'🤧',l:'Runny nose'},{i:'😩',l:'Sore throat'},{i:'🤕',l:'Headache'},{i:'👂',l:'Ear pressure'},{i:'😮‍💨',l:'Cough'},{i:'🌡️',l:'Fever'},{i:'😫',l:'Fatigue'},{i:'👁️',l:'Watery eyes'},{i:'🌸',l:'Loss of smell'},{i:'🤧',l:'Sneezing'},{i:'😣',l:'Facial pressure'},{i:'🍽️',l:'Loss of taste'},{i:'😰',l:'Chills'},{i:'💪',l:'Body aches'},{i:'🌀',l:'Dizziness'},{i:'🤢',l:'Nausea'},{i:'🤕',l:'Sinus pressure'},{i:'😩',l:'Post-nasal drip'},{i:'👂',l:'Hearing muffled'},{i:'😶‍🌫️',l:'Difficulty breathing'}],
+  'Sore throat':[{i:'😮‍💨',l:'Cough'},{i:'🌡️',l:'Fever'},{i:'🤧',l:'Runny nose'},{i:'👃',l:'Sinus congestion'},{i:'🫁',l:'Chest congestion'},{i:'😰',l:'Chills'},{i:'💪',l:'Body aches'},{i:'😫',l:'Fatigue'},{i:'👂',l:'Ear pain'},{i:'😶‍🌫️',l:'Difficulty swallowing'},{i:'💢',l:'Swollen neck glands'},{i:'🤢',l:'Nausea'},{i:'🤕',l:'Headache'},{i:'🌀',l:'Dizziness'},{i:'🔴',l:'White/red patches'},{i:'😣',l:'Jaw/neck pain'},{i:'🤮',l:'Vomiting'},{i:'💧',l:'Drooling'},{i:'🎙️',l:'Hoarse voice'},{i:'🩹',l:'Rash'}],
+  'Body aches':[{i:'🌡️',l:'Fever'},{i:'😰',l:'Chills'},{i:'😫',l:'Fatigue'},{i:'🤕',l:'Headache'},{i:'😮‍💨',l:'Cough'},{i:'😩',l:'Sore throat'},{i:'🤢',l:'Nausea'},{i:'🌀',l:'Dizziness'},{i:'🦵',l:'Joint pain'},{i:'💪',l:'Muscle weakness'},{i:'🤮',l:'Vomiting'},{i:'🚽',l:'Diarrhea'},{i:'🩹',l:'Rash'},{i:'😣',l:'Back pain'},{i:'👂',l:'Ear pain'},{i:'👁️',l:'Eye pain'},{i:'🍽️',l:'Loss of appetite'},{i:'😶‍🌫️',l:'Confusion'},{i:'🌬️',l:'Shortness of breath'},{i:'🚿',l:'Urinary problems'}],
+  'Fatigue':[{i:'🌡️',l:'Fever'},{i:'😰',l:'Chills'},{i:'💪',l:'Body aches'},{i:'🤕',l:'Headache'},{i:'🌀',l:'Dizziness'},{i:'🤢',l:'Nausea'},{i:'🤮',l:'Vomiting'},{i:'😮‍💨',l:'Cough'},{i:'😩',l:'Sore throat'},{i:'🫁',l:'Shortness of breath'},{i:'😶‍🌫️',l:'Confusion'},{i:'🚽',l:'Diarrhea'},{i:'🍽️',l:'Loss of appetite'},{i:'😣',l:'Back pain'},{i:'🦵',l:'Joint pain'},{i:'💪',l:'Muscle weakness'},{i:'🩹',l:'Rash'},{i:'🚿',l:'Urinary problems'},{i:'👁️',l:'Vision changes'},{i:'🫃',l:'Abdominal pain'}],
+  'Shortness of breath':[{i:'❤️',l:'Chest pain'},{i:'😮‍💨',l:'Cough'},{i:'🎵',l:'Wheezing'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'🤢',l:'Nausea'},{i:'💪',l:'Body aches'},{i:'🫁',l:'Chest tightness'},{i:'🌡️',l:'Fever'},{i:'😶‍🌫️',l:'Confusion'},{i:'💧',l:'Sweating'},{i:'🦾',l:'Left arm pain'},{i:'😣',l:'Back pain'},{i:'💓',l:'Palpitations'},{i:'😵',l:'Fainting'},{i:'👁️',l:'Vision changes'},{i:'🤕',l:'Headache'},{i:'👃',l:'Congestion'},{i:'🩹',l:'Rash'},{i:'🩸',l:'Coughing blood'}],
+  'Chest pain/pressure':[{i:'🫁',l:'Shortness of breath'},{i:'💧',l:'Sweating'},{i:'🤢',l:'Nausea'},{i:'🌀',l:'Dizziness'},{i:'😮‍💨',l:'Cough'},{i:'🦾',l:'Left arm pain'},{i:'😫',l:'Fatigue'},{i:'💓',l:'Palpitations'},{i:'😵',l:'Fainting'},{i:'😣',l:'Back pain'},{i:'🤕',l:'Headache'},{i:'😰',l:'Chills'},{i:'🌡️',l:'Fever'},{i:'🤮',l:'Vomiting'},{i:'🗣️',l:'Jaw/neck pain'},{i:'👁️',l:'Vision changes'},{i:'🩸',l:'Coughing blood'},{i:'🫃',l:'Abdominal pain'},{i:'😣',l:'Shoulder pain'},{i:'🩹',l:'Rash'}],
+  'Nausea':[{i:'🤮',l:'Vomiting'},{i:'🚽',l:'Diarrhea'},{i:'🫃',l:'Abdominal pain'},{i:'🌡️',l:'Fever'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'😰',l:'Chills'},{i:'🤕',l:'Headache'},{i:'🍽️',l:'Loss of appetite'},{i:'😶‍🌫️',l:'Confusion'},{i:'🩸',l:'Blood in vomit'},{i:'😣',l:'Back pain'},{i:'🚿',l:'Urinary problems'},{i:'🩹',l:'Rash'},{i:'❤️',l:'Chest pain'},{i:'🫁',l:'Shortness of breath'},{i:'🟡',l:'Yellow skin/eyes'},{i:'🪨',l:'Constipation'},{i:'😣',l:'Cramping'},{i:'🌑',l:'Dark urine'}],
+  'Vomiting':[{i:'🤢',l:'Nausea'},{i:'🚽',l:'Diarrhea'},{i:'🫃',l:'Abdominal pain'},{i:'🌡️',l:'Fever'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'🩸',l:'Blood in vomit'},{i:'🤕',l:'Headache'},{i:'😰',l:'Chills'},{i:'😶‍🌫️',l:'Confusion'},{i:'😣',l:'Cramping'},{i:'😣',l:'Back pain'},{i:'🍽️',l:'Loss of appetite'},{i:'🌑',l:'Dark urine'},{i:'🟡',l:'Yellow skin/eyes'},{i:'❤️',l:'Chest pain'},{i:'🌀',l:'Room spinning'},{i:'🚿',l:'Urinary problems'},{i:'🩹',l:'Rash'},{i:'💧',l:'Sweating'}],
+  'Diarrhea':[{i:'🤢',l:'Nausea'},{i:'🤮',l:'Vomiting'},{i:'🫃',l:'Abdominal pain'},{i:'🌡️',l:'Fever'},{i:'😫',l:'Fatigue'},{i:'🩸',l:'Blood in stool'},{i:'😰',l:'Chills'},{i:'🌀',l:'Dizziness'},{i:'💪',l:'Body aches'},{i:'🍽️',l:'Loss of appetite'},{i:'😣',l:'Cramping'},{i:'🔬',l:'Mucus in stool'},{i:'🚿',l:'Urinary problems'},{i:'😣',l:'Back pain'},{i:'🩹',l:'Rash'},{i:'🌑',l:'Dark urine'},{i:'🟡',l:'Yellow skin/eyes'},{i:'🤕',l:'Headache'},{i:'😶‍🌫️',l:'Confusion'},{i:'🪨',l:'Alternating constipation'}],
+  'Dizziness':[{i:'🤕',l:'Headache'},{i:'🤢',l:'Nausea'},{i:'😫',l:'Fatigue'},{i:'🌡️',l:'Fever'},{i:'❤️',l:'Chest pain'},{i:'🫁',l:'Shortness of breath'},{i:'👁️',l:'Vision changes'},{i:'😶‍🌫️',l:'Confusion'},{i:'😵',l:'Fainting'},{i:'🔔',l:'Ear ringing'},{i:'🤮',l:'Vomiting'},{i:'💧',l:'Sweating'},{i:'💪',l:'Weakness'},{i:'🌀',l:'Room spinning'},{i:'🔇',l:'Hearing loss'},{i:'😣',l:'Back pain'},{i:'👁️',l:'Double vision'},{i:'🗣️',l:'Slurred speech'},{i:'😰',l:'Chills'},{i:'🚿',l:'Urinary problems'}],
+  'Headache':[{i:'🌡️',l:'Fever'},{i:'🤢',l:'Nausea'},{i:'👁️',l:'Vision changes'},{i:'👃',l:'Congestion'},{i:'😩',l:'Sore throat'},{i:'🌀',l:'Dizziness'},{i:'💪',l:'Neck stiffness'},{i:'😫',l:'Fatigue'},{i:'🌟',l:'Light sensitivity'},{i:'😰',l:'Chills'},{i:'🤮',l:'Vomiting'},{i:'✨',l:'Aura/visual disturbance'},{i:'😣',l:'Jaw/face pain'},{i:'👂',l:'Ear pain'},{i:'⚡',l:'Numbness/tingling'},{i:'🗣️',l:'Slurred speech'},{i:'💪',l:'One-sided weakness'},{i:'😶‍🌫️',l:'Confusion'},{i:'😣',l:'Eye pain'},{i:'🔊',l:'Sound sensitivity'}],
+  'Eye issues':[{i:'🤕',l:'Headache'},{i:'🤧',l:'Runny nose'},{i:'👃',l:'Congestion'},{i:'🌡️',l:'Fever'},{i:'💧',l:'Discharge'},{i:'🔴',l:'Redness'},{i:'🐝',l:'Itching'},{i:'🌫️',l:'Blurred vision'},{i:'😫',l:'Fatigue'},{i:'💢',l:'Eye swelling'},{i:'🌟',l:'Light sensitivity'},{i:'⭐',l:'Floaters/flashes'},{i:'😣',l:'Eye pain'},{i:'👁️',l:'Double vision'},{i:'🧱',l:'Crusting/matting'},{i:'😰',l:'Chills'},{i:'🩹',l:'Rash near eye'},{i:'⬛',l:'Vision loss'},{i:'😢',l:'Tearing'},{i:'🌀',l:'Dizziness'}],
+  'Ear pain':[{i:'🤕',l:'Headache'},{i:'👃',l:'Congestion'},{i:'😩',l:'Sore throat'},{i:'🌡️',l:'Fever'},{i:'💧',l:'Ear discharge'},{i:'🔇',l:'Hearing loss'},{i:'🔔',l:'Ear ringing'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'🤧',l:'Runny nose'},{i:'💢',l:'Jaw pain'},{i:'😰',l:'Chills'},{i:'🫧',l:'Fullness in ear'},{i:'😵',l:'Balance problems'},{i:'💪',l:'Body aches'},{i:'🐝',l:'Itching in ear'},{i:'🤢',l:'Nausea'},{i:'😣',l:'Facial pain'},{i:'🩸',l:'Bleeding from ear'},{i:'💢',l:'Swollen lymph nodes'}],
+  'Tooth pain':[{i:'💢',l:'Jaw swelling'},{i:'🌡️',l:'Fever'},{i:'🤕',l:'Headache'},{i:'😫',l:'Fatigue'},{i:'💢',l:'Gum swelling'},{i:'🤢',l:'Bad taste/odor'},{i:'😩',l:'Difficulty chewing'},{i:'😰',l:'Chills'},{i:'👂',l:'Ear pain'},{i:'🩸',l:'Bleeding gums'},{i:'⚡',l:'Tooth sensitivity'},{i:'💢',l:'Facial swelling'},{i:'😣',l:'Neck pain'},{i:'🦷',l:'Loose tooth'},{i:'🫧',l:'Abscess/pus'},{i:'🌀',l:'Dizziness'},{i:'🤢',l:'Nausea'},{i:'😮‍💨',l:'Difficulty opening mouth'},{i:'😶‍🌫️',l:'Difficulty swallowing'},{i:'💢',l:'Swollen lymph nodes'}],
+  'Skin rash/sores':[{i:'🌡️',l:'Fever'},{i:'🐝',l:'Itching'},{i:'🩹',l:'Blistering'},{i:'😰',l:'Chills'},{i:'💪',l:'Body aches'},{i:'😫',l:'Fatigue'},{i:'👁️',l:'Eye irritation'},{i:'🤧',l:'Runny nose'},{i:'💢',l:'Swelling'},{i:'🔴',l:'Redness/warmth'},{i:'😩',l:'Sore throat'},{i:'🤢',l:'Nausea'},{i:'🟠',l:'Hives'},{i:'🌬️',l:'Difficulty breathing'},{i:'📍',l:'Rash spreading'},{i:'🧻',l:'Peeling skin'},{i:'🔥',l:'Warm/painful skin'},{i:'💧',l:'Discharge/pus'},{i:'👄',l:'Mouth sores'},{i:'🦵',l:'Joint pain'}],
+  'Urinary/bowel changes':[{i:'🔥',l:'Burning with urinating'},{i:'⏱️',l:'Frequent urination'},{i:'🩸',l:'Blood in urine'},{i:'😖',l:'Painful urination'},{i:'🫧',l:'Bladder pressure'},{i:'🐝',l:'Genital itching'},{i:'🌡️',l:'Fever'},{i:'😰',l:'Chills'},{i:'😣',l:'Back pain'},{i:'🫃',l:'Abdominal pain'},{i:'😣',l:'Pelvic pain'},{i:'🚽',l:'Diarrhea'},{i:'🪨',l:'Constipation'},{i:'🔬',l:'Mucus in stool'},{i:'🩸',l:'Blood in stool'},{i:'🌑',l:'Dark urine'},{i:'😫',l:'Fatigue'},{i:'🤢',l:'Nausea'},{i:'🌀',l:'Dizziness'},{i:'🟡',l:'Yellow skin/eyes'}],
+  'Abdominal pain':[{i:'🤢',l:'Nausea'},{i:'🤮',l:'Vomiting'},{i:'🚽',l:'Diarrhea'},{i:'🌡️',l:'Fever'},{i:'😰',l:'Chills'},{i:'🩸',l:'Blood in stool'},{i:'😫',l:'Fatigue'},{i:'🌀',l:'Dizziness'},{i:'🍽️',l:'Loss of appetite'},{i:'🪨',l:'Constipation'},{i:'🚿',l:'Urinary problems'},{i:'🔥',l:'Burning with urination'},{i:'⏱️',l:'Frequent urination'},{i:'😣',l:'Back pain'},{i:'💧',l:'Vaginal discharge'},{i:'😣',l:'Pelvic pain'},{i:'🫧',l:'Bloating/gas'},{i:'🟡',l:'Yellow skin/eyes'},{i:'🌑',l:'Dark urine'},{i:'🩸',l:'Vaginal bleeding'}],
+  'Back pain':[{i:'🦵',l:'Leg pain'},{i:'⚡',l:'Numbness/tingling'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'🤢',l:'Nausea'},{i:'🚿',l:'Urinary problems'},{i:'🌡️',l:'Fever'},{i:'😰',l:'Chills'},{i:'💪',l:'Muscle weakness'},{i:'😣',l:'Hip pain'},{i:'🔥',l:'Burning with urination'},{i:'⏱️',l:'Frequent urination'},{i:'🩸',l:'Blood in urine'},{i:'🤮',l:'Vomiting'},{i:'🫃',l:'Abdominal pain'},{i:'🚽',l:'Bowel changes'},{i:'😣',l:'Groin pain'},{i:'😖',l:'Painful urination'},{i:'😣',l:'Pelvic pain'},{i:'🫧',l:'Bladder pressure'}],
+  'Joint pain':[{i:'💢',l:'Swelling'},{i:'🔴',l:'Redness/warmth'},{i:'🌡️',l:'Fever'},{i:'💪',l:'Stiffness'},{i:'😫',l:'Fatigue'},{i:'💪',l:'Muscle aches'},{i:'🩹',l:'Rash'},{i:'🌀',l:'Dizziness'},{i:'😣',l:'Limited range of motion'},{i:'😰',l:'Chills'},{i:'🦴',l:'Clicking/popping'},{i:'🔢',l:'Multiple joints affected'},{i:'💪',l:'Body aches'},{i:'🤢',l:'Nausea'},{i:'🌅',l:'Morning stiffness'},{i:'👁️',l:'Eye inflammation'},{i:'🟫',l:'Skin plaques'},{i:'😣',l:'Back pain'},{i:'🚿',l:'Urinary problems'},{i:'🪨',l:'Gout/tophi'}],
+  'Confusion':[{i:'🤕',l:'Headache'},{i:'🌡️',l:'Fever'},{i:'🌀',l:'Dizziness'},{i:'😵',l:'Fainting'},{i:'😫',l:'Fatigue'},{i:'👁️',l:'Vision changes'},{i:'🗣️',l:'Slurred speech'},{i:'💪',l:'Weakness'},{i:'🤢',l:'Nausea'},{i:'😰',l:'Chills'},{i:'🧠',l:'Memory loss'},{i:'😣',l:'Neck stiffness'},{i:'🩹',l:'Rash'},{i:'⚡',l:'Numbness/tingling'},{i:'❤️',l:'Chest pain'},{i:'🫁',l:'Shortness of breath'},{i:'🚿',l:'Urinary incontinence'},{i:'🤮',l:'Vomiting'},{i:'🫨',l:'Tremors/shaking'},{i:'💧',l:'Sweating'}],
+  'Bleeding':[{i:'✂️',l:'Laceration (Cut)'},{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'😣',l:'Pain'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'😵',l:'Fainting'},{i:'🌡️',l:'Fever'},{i:'⚡',l:'Numbness'},{i:'😶‍🌫️',l:'Confusion'},{i:'💧',l:'Sweating'},{i:'⏳',l:'Hard to stop bleeding'},{i:'🩺',l:'Blood thinners taken'},{i:'🤢',l:'Nausea'},{i:'❤️',l:'Chest pain'},{i:'🫁',l:'Shortness of breath'},{i:'😰',l:'Chills'},{i:'📍',l:'Spreading redness'},{i:'😮‍💨',l:'Wound gaping'},{i:'😣',l:'Deep wound'}],
+  'Laceration (Cut)':[{i:'🩸',l:'Bleeding'},{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'🌡️',l:'Fever'},{i:'🔴',l:'Redness/infection'},{i:'⚡',l:'Numbness'},{i:'🔩',l:'Foreign body'},{i:'😫',l:'Fatigue'},{i:'😰',l:'Chills'},{i:'😮‍💨',l:'Wound gaping'},{i:'⏳',l:'Hard to stop bleeding'},{i:'🌀',l:'Dizziness'},{i:'😵',l:'Fainting'},{i:'🦴',l:'Tendon/bone visible'},{i:'📅',l:'Last tetanus shot 5+ years ago'},{i:'🤢',l:'Nausea'},{i:'💧',l:'Pus/discharge'},{i:'📍',l:'Red streaking'},{i:'💢',l:'Significant swelling'}],
+  'Bruising':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🦴',l:'Possible fracture'},{i:'🩸',l:'Bleeding'},{i:'🌡️',l:'Fever'},{i:'😫',l:'Fatigue'},{i:'🌀',l:'Dizziness'},{i:'⚡',l:'Numbness'},{i:'🔴',l:'Redness/warmth'},{i:'😮‍💨',l:'Limited movement'},{i:'😵',l:'Fainting'},{i:'🩺',l:'Bruising easily'},{i:'🩺',l:'Blood thinners taken'},{i:'😶‍🌫️',l:'Confusion'},{i:'🤢',l:'Nausea'},{i:'🔀',l:'Deformity'},{i:'😣',l:'Tenderness to touch'},{i:'📐',l:'Large bruise area'},{i:'💪',l:'Weakness'},{i:'🟫',l:'Skin discoloration'}],
+  'Burn':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🔴',l:'Redness'},{i:'🫧',l:'Blistering'},{i:'🌡️',l:'Fever'},{i:'😰',l:'Chills'},{i:'😫',l:'Fatigue'},{i:'🩸',l:'Bleeding'},{i:'⚡',l:'Numbness'},{i:'🧻',l:'Skin peeling'},{i:'⬛',l:'Charred/white skin'},{i:'🌀',l:'Dizziness'},{i:'😵',l:'Fainting'},{i:'🤢',l:'Nausea'},{i:'🌬️',l:'Difficulty breathing'},{i:'🧪',l:'Chemical exposure'},{i:'⚡',l:'Electrical injury'},{i:'😶‍🌫️',l:'Confusion'},{i:'🖐️',l:'Face/hands involved'},{i:'📐',l:'Large burn area'}],
+  'Possible fracture':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'🩸',l:'Bleeding'},{i:'⚡',l:'Numbness/tingling'},{i:'🔀',l:'Deformity'},{i:'😫',l:'Fatigue'},{i:'🌀',l:'Dizziness'},{i:'😮‍💨',l:'Limited movement'},{i:'🌡️',l:'Fever'},{i:'🦴',l:'Bone visible'},{i:'😵',l:'Fainting'},{i:'🤢',l:'Nausea'},{i:'💥',l:'Heard a snap/pop'},{i:'🚫',l:'Cannot bear weight'},{i:'😣',l:'Joint instability'},{i:'💧',l:'Sweating'},{i:'💪',l:'Muscle spasm'},{i:'😶‍🌫️',l:'Confusion'},{i:'🩹',l:'Skin tenting'}],
+  'Pain':[{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'🌡️',l:'Fever'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'🤢',l:'Nausea'},{i:'⚡',l:'Numbness/tingling'},{i:'🔴',l:'Redness/warmth'},{i:'🦴',l:'Possible fracture'},{i:'😶‍🌫️',l:'Confusion'},{i:'🩸',l:'Bleeding'},{i:'😵',l:'Fainting'},{i:'😮‍💨',l:'Limited movement'},{i:'📈',l:'Pain worsening'},{i:'➡️',l:'Pain radiating'},{i:'💧',l:'Sweating'},{i:'🌙',l:'Pain at rest'},{i:'❤️',l:'Chest pain'},{i:'🫁',l:'Shortness of breath'},{i:'🤮',l:'Vomiting'}],
+  'Swelling':[{i:'😣',l:'Pain'},{i:'🟣',l:'Bruising'},{i:'🔴',l:'Redness/warmth'},{i:'🌡️',l:'Fever'},{i:'😮‍💨',l:'Limited movement'},{i:'🦴',l:'Possible fracture'},{i:'😫',l:'Fatigue'},{i:'⚡',l:'Numbness'},{i:'🩸',l:'Bleeding'},{i:'😰',l:'Chills'},{i:'🫧',l:'Pitting edema'},{i:'🫁',l:'Shortness of breath'},{i:'❤️',l:'Chest pain'},{i:'↔️',l:'Swelling both sides'},{i:'✨',l:'Skin tight/shiny'},{i:'🤢',l:'Nausea'},{i:'🌀',l:'Dizziness'},{i:'💧',l:'Pus/discharge'},{i:'🪨',l:'Hard lump'},{i:'😶‍🌫️',l:'Confusion'}],
+  'Cramping':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🌡️',l:'Fever'},{i:'🤢',l:'Nausea'},{i:'😫',l:'Fatigue'},{i:'🌀',l:'Dizziness'},{i:'🩸',l:'Bleeding'},{i:'💪',l:'Muscle weakness'},{i:'🚿',l:'Urinary problems'},{i:'🚽',l:'GI changes'},{i:'🔥',l:'Burning with urination'},{i:'⏱️',l:'Frequent urination'},{i:'💧',l:'Vaginal discharge'},{i:'😣',l:'Pelvic pain'},{i:'🩸',l:'Vaginal bleeding'},{i:'😣',l:'Back pain'},{i:'😰',l:'Chills'},{i:'🤮',l:'Vomiting'},{i:'🩸',l:'Blood in stool'},{i:'🪨',l:'Constipation'}],
+  'Head injury':[{i:'🤕',l:'Headache'},{i:'🌀',l:'Dizziness'},{i:'😵',l:'Loss of consciousness'},{i:'🤢',l:'Nausea'},{i:'🤮',l:'Vomiting'},{i:'😶‍🌫️',l:'Confusion'},{i:'👁️',l:'Vision changes'},{i:'🧠',l:'Memory loss'},{i:'🗣️',l:'Slurred speech'},{i:'🩸',l:'Bleeding'},{i:'👁️',l:'Unequal pupils'},{i:'😫',l:'Fatigue'},{i:'😰',l:'Chills'},{i:'🦴',l:'Skull deformity'},{i:'👂',l:'Ear bleeding/fluid'},{i:'⚡',l:'Seizure'},{i:'💪',l:'One-sided weakness'},{i:'🔄',l:'Repeated vomiting'},{i:'😴',l:'Cannot be woken'},{i:'💧',l:'Sweating'}],
+  'Bite/sting':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🔴',l:'Redness'},{i:'🩹',l:'Rash'},{i:'🐝',l:'Itching'},{i:'🌡️',l:'Fever'},{i:'🫁',l:'Shortness of breath'},{i:'🤢',l:'Nausea'},{i:'🌀',l:'Dizziness'},{i:'😶‍🌫️',l:'Confusion'},{i:'🟠',l:'Hives/welts'},{i:'🗣️',l:'Throat tightening'},{i:'🎵',l:'Wheezing'},{i:'🐝',l:'Stinger visible'},{i:'🐾',l:'Animal bite'},{i:'🕷️',l:'Tick attached'},{i:'📍',l:'Spreading redness'},{i:'🎯',l:'Bullseye pattern'},{i:'😵',l:'Fainting'},{i:'🔴',l:'Wound infected'}],
+  'Possible poisoning':[{i:'🤢',l:'Nausea'},{i:'🤮',l:'Vomiting'},{i:'🚽',l:'Diarrhea'},{i:'🫃',l:'Abdominal pain'},{i:'😶‍🌫️',l:'Confusion'},{i:'🌀',l:'Dizziness'},{i:'😵',l:'Fainting'},{i:'🫁',l:'Shortness of breath'},{i:'🗣️',l:'Slurred speech'},{i:'😣',l:'Chest pain'},{i:'🍶',l:'Substance ingested'},{i:'🖐️',l:'Skin contact'},{i:'💨',l:'Inhaled substance'},{i:'❓',l:'Unknown substance'},{i:'💧',l:'Sweating'},{i:'⚡',l:'Seizure'},{i:'😴',l:'Unconscious'},{i:'🌡️',l:'Fever'},{i:'😰',l:'Chills'},{i:'🔥',l:'Burning mouth/throat'}],
+  'Dislocation':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'😮‍💨',l:'Limited movement'},{i:'🔀',l:'Deformity'},{i:'⚡',l:'Numbness/tingling'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'🩸',l:'Bleeding'},{i:'🌡️',l:'Fever'},{i:'🦴',l:'Bone out of place'},{i:'💥',l:'Heard a pop'},{i:'🤢',l:'Nausea'},{i:'💧',l:'Sweating'},{i:'🚫',l:'Cannot move joint'},{i:'😵',l:'Fainting'},{i:'✨',l:'Skin stretched'},{i:'💪',l:'Muscle spasm'},{i:'➡️',l:'Radiating pain'},{i:'🔄',l:'Previous dislocation'}],
+  'Skin wound':[{i:'🩸',l:'Bleeding'},{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'🌡️',l:'Fever'},{i:'🔴',l:'Redness/infection'},{i:'💧',l:'Discharge/pus'},{i:'😫',l:'Fatigue'},{i:'😰',l:'Chills'},{i:'🔩',l:'Foreign body'},{i:'🐌',l:'Wound not healing'},{i:'📍',l:'Red streaking'},{i:'🤢',l:'Foul odor'},{i:'⏳',l:'Hard to stop bleeding'},{i:'📅',l:'Last tetanus shot 5+ years ago'},{i:'😮‍💨',l:'Wound gaping'},{i:'💪',l:'Body aches'},{i:'🤢',l:'Nausea'},{i:'💢',l:'Swollen lymph nodes'},{i:'😶‍🌫️',l:'Confusion'}],
+  'Fainting':[{i:'🌀',l:'Dizziness'},{i:'🤢',l:'Nausea'},{i:'❤️',l:'Chest pain'},{i:'😫',l:'Fatigue'},{i:'🌡️',l:'Fever'},{i:'💧',l:'Sweating'},{i:'💪',l:'Weakness'},{i:'🤕',l:'Headache'},{i:'😶‍🌫️',l:'Confusion'},{i:'🫁',l:'Shortness of breath'},{i:'😴',l:'Loss of consciousness'},{i:'👁️',l:'Vision changes'},{i:'💓',l:'Palpitations'},{i:'🤮',l:'Vomiting'},{i:'😰',l:'Chills'},{i:'🚿',l:'Urinary problems'},{i:'😣',l:'Back pain'},{i:'🩸',l:'Low blood sugar'},{i:'🍽️',l:'Did not eat/drink'},{i:'⬆️',l:'Standing too fast'}],
+  'Eye injury':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🩸',l:'Bleeding'},{i:'👁️',l:'Vision changes'},{i:'🔩',l:'Foreign body'},{i:'🌡️',l:'Fever'},{i:'🤕',l:'Headache'},{i:'🌀',l:'Dizziness'},{i:'💧',l:'Discharge'},{i:'😫',l:'Fatigue'},{i:'⬛',l:'Vision loss'},{i:'🧪',l:'Chemical splash'},{i:'✏️',l:'Scratched eye'},{i:'🌟',l:'Light sensitivity'},{i:'🔴',l:'Redness'},{i:'👁️',l:'Double vision'},{i:'😢',l:'Tearing'},{i:'😮‍💨',l:'Cannot open eye'},{i:'😰',l:'Chills'},{i:'🤢',l:'Nausea'}],
+  'Chest injury':[{i:'😣',l:'Pain'},{i:'🫁',l:'Shortness of breath'},{i:'🩸',l:'Bleeding'},{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'💓',l:'Palpitations'},{i:'🌀',l:'Dizziness'},{i:'🤢',l:'Nausea'},{i:'😫',l:'Fatigue'},{i:'😶‍🌫️',l:'Confusion'},{i:'😮‍💨',l:'Difficulty breathing'},{i:'🩸',l:'Coughing blood'},{i:'🦴',l:'Rib pain'},{i:'💧',l:'Sweating'},{i:'😰',l:'Chills'},{i:'🫧',l:'Crackling under skin'},{i:'😵',l:'Fainting'},{i:'😣',l:'Breath worsens w/ movement'},{i:'👁️',l:'Vision changes'},{i:'😣',l:'Shoulder pain'}],
+  'Abdominal injury':[{i:'😣',l:'Pain'},{i:'🩸',l:'Bleeding'},{i:'💢',l:'Swelling'},{i:'🤢',l:'Nausea'},{i:'🤮',l:'Vomiting'},{i:'🌡️',l:'Fever'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'🩸',l:'Blood in urine/stool'},{i:'😶‍🌫️',l:'Confusion'},{i:'🟣',l:'Bruising'},{i:'💧',l:'Sweating'},{i:'😰',l:'Chills'},{i:'🪨',l:'Rigidity/guarding'},{i:'🚿',l:'Urinary problems'},{i:'😵',l:'Fainting'},{i:'❤️',l:'Chest pain'},{i:'🫁',l:'Shortness of breath'},{i:'😣',l:'Back pain'},{i:'🚽',l:'Bowel changes'}],
+  'Leg injury':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'🦴',l:'Possible fracture'},{i:'🩸',l:'Bleeding'},{i:'⚡',l:'Numbness/tingling'},{i:'🔴',l:'Redness/warmth'},{i:'😮‍💨',l:'Limited movement'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'🚫',l:'Cannot bear weight'},{i:'🔀',l:'Deformity'},{i:'💥',l:'Heard a snap/pop'},{i:'🤢',l:'Nausea'},{i:'💧',l:'Sweating'},{i:'🟫',l:'Skin discoloration'},{i:'💪',l:'Muscle spasm'},{i:'😵',l:'Fainting'},{i:'🌡️',l:'Fever'},{i:'😣',l:'Joint instability'}],
+  'Arm injury':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'🦴',l:'Possible fracture'},{i:'🩸',l:'Bleeding'},{i:'⚡',l:'Numbness/tingling'},{i:'🔴',l:'Redness/warmth'},{i:'😮‍💨',l:'Limited movement'},{i:'🌀',l:'Dizziness'},{i:'😫',l:'Fatigue'},{i:'🔀',l:'Deformity'},{i:'💥',l:'Heard a snap/pop'},{i:'🤢',l:'Nausea'},{i:'💧',l:'Sweating'},{i:'🟫',l:'Skin discoloration'},{i:'💪',l:'Muscle spasm'},{i:'😵',l:'Fainting'},{i:'🌡️',l:'Fever'},{i:'😣',l:'Joint instability'},{i:'✊',l:'Grip weakness'}],
+  'Hand injury':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'🩸',l:'Bleeding'},{i:'🦴',l:'Possible fracture'},{i:'⚡',l:'Numbness/tingling'},{i:'🔩',l:'Foreign body'},{i:'✂️',l:'Laceration (Cut)'},{i:'✊',l:'Limited grip'},{i:'🌡️',l:'Fever'},{i:'🔀',l:'Deformity'},{i:'🧵',l:'Tendon injury'},{i:'🌀',l:'Dizziness'},{i:'🤢',l:'Nausea'},{i:'☝️',l:'Fingertip injury'},{i:'💅',l:'Nail injury'},{i:'🔴',l:'Redness/infection'},{i:'💍',l:'Ring stuck on finger'},{i:'😰',l:'Chills'},{i:'📅',l:'Last tetanus shot 5+ years ago'}],
+  'Foot injury':[{i:'😣',l:'Pain'},{i:'💢',l:'Swelling'},{i:'🟣',l:'Bruising'},{i:'🦴',l:'Possible fracture'},{i:'🩸',l:'Bleeding'},{i:'⚡',l:'Numbness/tingling'},{i:'🔴',l:'Redness/warmth'},{i:'😮‍💨',l:'Limited movement'},{i:'🔩',l:'Foreign body'},{i:'🌡️',l:'Fever'},{i:'🚫',l:'Cannot bear weight'},{i:'🔀',l:'Deformity'},{i:'👡',l:'Heel pain'},{i:'🦶',l:'Toe injury'},{i:'🤢',l:'Nausea'},{i:'💧',l:'Sweating'},{i:'🟫',l:'Skin discoloration'},{i:'📅',l:'Last tetanus shot 5+ years ago'},{i:'😰',l:'Chills'},{i:'😵',l:'Fainting'}],
+  'Foreign body':[{i:'😣',l:'Pain'},{i:'🩸',l:'Bleeding'},{i:'💢',l:'Swelling'},{i:'🔴',l:'Redness'},{i:'🌡️',l:'Fever'},{i:'😰',l:'Chills'},{i:'⚡',l:'Numbness'},{i:'😫',l:'Fatigue'},{i:'💧',l:'Discharge'},{i:'🌀',l:'Dizziness'},{i:'👁️',l:'Object still visible'},{i:'🍽️',l:'Object swallowed'},{i:'💨',l:'Object inhaled'},{i:'👁️',l:'Eye foreign body'},{i:'👂',l:'Ear foreign body'},{i:'👃',l:'Nose foreign body'},{i:'🌬️',l:'Difficulty breathing'},{i:'😶‍🌫️',l:'Difficulty swallowing'},{i:'🔴',l:'Wound infected'},{i:'🤢',l:'Nausea'}],
+  'Other':[{i:'🌡️',l:'Fever'},{i:'😰',l:'Chills'},{i:'😫',l:'Fatigue'},{i:'🌀',l:'Dizziness'},{i:'🤢',l:'Nausea'},{i:'🤕',l:'Headache'},{i:'💪',l:'Body aches'},{i:'😮‍💨',l:'Cough'},{i:'🫁',l:'Shortness of breath'},{i:'😩',l:'Sore throat'},{i:'🤮',l:'Vomiting'},{i:'🚽',l:'Diarrhea'},{i:'🩹',l:'Rash'},{i:'🚿',l:'Urinary problems'},{i:'😣',l:'Back pain'},{i:'🫃',l:'Abdominal pain'},{i:'🦵',l:'Joint pain'},{i:'💧',l:'Vaginal discharge'},{i:'👁️',l:'Vision changes'},{i:'😶‍🌫️',l:'Confusion'}],
+};
+
+const TESTS={
+  covidflu:{icon:'🦠',name:'COVID / Flu Test',desc:'Tests for COVID-19 and Influenza A & B simultaneously',sample:'Nasal swab',ins:null},
+  strep:{icon:'🧫',name:'Strep Throat Test',desc:'Tests for Group A Streptococcus infection',sample:'Throat swab',ins:null},
+  rsv:{icon:'🫁',name:'RSV Test',desc:'Tests for Respiratory Syncytial Virus',sample:'Nasal swab',ins:'⚠ Insurance typically does not cover RSV testing outside of age 2 and under or 65 and older. You may be billed for this test.'},
+  ua:{icon:'🧪',name:'Urine Sample (UA)',desc:'Labeled cup provided at front desk — leave sample in designated area',sample:'Urine cup',ins:null},
+  ekg:{icon:'💓',name:'EKG (Electrocardiogram)',desc:'Checks the electrical rhythm of your heart to rule out a heart attack or other cardiac abnormalities. Non-invasive and takes only a few minutes.',sample:'Electrodes on skin',ins:null},
+  xray:{icon:'🩻',name:'X-Ray',desc:'Imaging to evaluate for fractures, dislocations, or bone/joint injuries.',sample:'Imaging',ins:null,nameOverride:null},
+  pregua:{icon:'🤰',name:'Urine Pregnancy Test',desc:'Required prior to X-Ray for all patients of childbearing age. A form must be signed to decline.',sample:'Urine cup',ins:'⚠ All patients of childbearing age must be tested for pregnancy before X-Ray. A signed declination form is required to opt out.'},
+};
+const RESP=['Fever','Chills','Cough','Runny nose','Congestion','Sore throat','Body aches','Fatigue'];
+const UTI_C=['Abdominal pain','Back pain','Cramping','Urinary/bowel changes'];
+const UTI_S=['Urinary problems','Burning with urination','Frequent urination','Pelvic pain','Blood in urine','Painful urination','Bladder pressure','Urinary incontinence','Urinary symptoms','Burning with urinating','Genital itching','Penile discharge','Vaginal discharge','Bladder pressure'];
+const CARDIAC_C=['Chest pain/pressure','Dizziness','Fainting'];
+const CARDIAC_S=['Sweating','Left arm pain','Jaw/neck pain','Palpitations','Shortness of breath','Chest tightness','Back pain','Shoulder pain','Nausea'];
+// Cardiac sweating: only trigger if no respiratory chief complaint
+const RESP_CHIEFS=['Fever','Chills','Cough','Runny nose','Congestion','Sore throat','Body aches','Fatigue'];
+const XRAY_CHIEFS=['Bruising','Swelling','Dislocation','Possible fracture','Leg injury','Arm injury','Hand injury','Foot injury'];
+const XRAY_NAMED={'Leg injury':'Leg X-Ray','Arm injury':'Arm X-Ray','Hand injury':'Hand X-Ray','Foot injury':'Foot X-Ray'};
+
+let pName='',pAge=0,pSex='',vType='',chief='',sec=new Set(),rTests={},aTests=new Set();
+let painScore=-1,symptomDuration='';
+
+const PAIN_COLORS=['#2e8b57','#4a9e40','#6eb030','#96b820','#c8c010','#e8a010','#e07810','#d85010','#cc2808','#c0000a','#8b0000'];
+const PAIN_LABELS=['0 – None','1 – Minimal','2 – Mild','3 – Mild','4 – Moderate','5 – Moderate','6 – Moderate','7 – Severe','8 – Severe','9 – Very severe','10 – Worst possible'];
+const DUR_OPTIONS=['Today','Yesterday','3–5 days ago','1+ week ago','1+ month ago'];
+
+function initPainScreen(){
+  // Pain grid
+  const pg=document.getElementById('pain-grid');pg.innerHTML='';
+  for(let i=0;i<=10;i++){
+    const b=document.createElement('button');
+    b.style.cssText='border:2px solid #ddd;border-radius:8px;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;background:#fff;';
+    b.innerHTML='<span style="font-size:15px;font-weight:800;color:#333;">'+i+'</span>';
+    b.onclick=(()=>{const n=i;return()=>selectPain(n);})(i);
+    b.id='pain-btn-'+i;
+    pg.appendChild(b);
+  }
+  // Duration grid
+  const dg=document.getElementById('dur-grid');dg.innerHTML='';
+  DUR_OPTIONS.forEach(d=>{
+    const b=document.createElement('button');
+    b.style.cssText='border:2px solid #c8d4e0;border-radius:10px;padding:12px 16px;background:#fff;cursor:pointer;font-size:14px;font-weight:600;color:#2a1010;text-align:left;';
+    b.textContent=d;
+    b.id='dur-btn-'+d;
+    b.onclick=()=>selectDur(d,b);
+    dg.appendChild(b);
+  });
+  // Reset
+  painScore=-1;symptomDuration='';
+  document.getElementById('pain-label').textContent='None selected';
+  document.getElementById('pain-label').style.color='#888';
+  const n=document.getElementById('pain-next');n.disabled=true;n.style.background='#c8b0b0';n.style.cursor='not-allowed';
+}
+function selectPain(n){
+  painScore=n;
+  for(let i=0;i<=10;i++){
+    const b=document.getElementById('pain-btn-'+i);
+    if(i===n){b.style.background=PAIN_COLORS[i];b.style.borderColor=PAIN_COLORS[i];b.querySelector('span').style.color='#fff';}
+    else{b.style.background='#fff';b.style.borderColor='#ddd';b.querySelector('span').style.color='#333';}
+  }
+  document.getElementById('pain-label').textContent=PAIN_LABELS[n];
+  document.getElementById('pain-label').style.color=PAIN_COLORS[n];
+  checkPainNext();
+}
+function selectDur(d,btn){
+  symptomDuration=d;
+  DUR_OPTIONS.forEach(o=>{
+    const b=document.getElementById('dur-btn-'+o);
+    if(b){b.style.background=o===d?'#c0000a':'#fff';b.style.borderColor=o===d?'#c0000a':'#ddd0d0';b.style.color=o===d?'#fff':'#2a1010';}
+  });
+  checkPainNext();
+}
+function checkPainNext(){
+  const n=document.getElementById('pain-next');
+  if(painScore>=0&&symptomDuration){n.disabled=false;n.style.background='#c0000a';n.style.cursor='pointer';}
+  else{n.disabled=true;n.style.background='#c8b0b0';n.style.cursor='not-allowed';}
+}
+
+function calcAge(){
+  const d=document.getElementById('fd-dob').value;
+  if(!d){document.getElementById('fd-age').value='';pAge=0;return;}
+  const t=new Date(),b=new Date(d);
+  let a=t.getFullYear()-b.getFullYear();
+  const m=t.getMonth()-b.getMonth();
+  if(m<0||(m===0&&t.getDate()<b.getDate()))a--;
+  pAge=a;document.getElementById('fd-age').value=a+' yrs';
+}
+function setSex(s){
+  pSex=s;
+  ['M','F','O'].forEach(x=>{
+    const b=document.getElementById('sx-'+x),on=x===s;
+    b.style.background=on?'#c0000a':'#fff';
+    b.style.color=on?'#fff':'#2a1010';
+    b.style.borderColor=on?'#c0000a':'#ddd0d0';
+  });
+}
+function handOff(){
+  pName=document.getElementById('fd-name').value||'Patient';
+  document.getElementById('wname').textContent=pName;
+  goTo('s1');
+}
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='s-emerg') initEmergScreen();
+  if(id==='s-pain') initPainScreen();
+}
+function mkBtn(icon,lbl,fn){
+  const b=document.createElement('button');b.className='sb';
+  b.innerHTML='<span style="font-size:20px;line-height:1;display:block;">'+icon+'</span><span class="sl">'+lbl+'</span>';
+  b.onclick=fn;return b;
+}
+function setVisit(t){
+  vType=t;chief='';sec=new Set();
+  const list=t==='illness'?ILL:INJ;
+  const g=document.getElementById('cgrid');g.innerHTML='';
+  list.forEach(s=>{g.appendChild(mkBtn(s.i,s.l,function(){pickChief(this,s.l);}));});
+  document.getElementById('cnum').textContent='0';
+  const n=document.getElementById('cnext');n.disabled=true;n.style.background='#c8b0b0';n.style.cursor='not-allowed';
+  goTo('s3');
+}
+function pickChief(btn,lbl){
+  document.querySelectorAll('#cgrid .sb').forEach(b=>{b.classList.remove('sel');const s=b.querySelector('.sl');if(s)s.style.color='#2a1010';});
+  chief=lbl;btn.classList.add('sel');const sp=btn.querySelector('.sl');if(sp)sp.style.color='#fff';
+  document.getElementById('cnum').textContent='1';
+  const n=document.getElementById('cnext');n.disabled=false;n.style.background='#c0000a';n.style.cursor='pointer';
+}
+function toSec(){
+  sec=new Set();
+  document.getElementById('sechdr').textContent='What other symptoms are you experiencing with your '+chief.toLowerCase()+'?';
+  let syms=(REL[chief]||REL['Other']).slice();
+  // For urinary/bowel changes, add sex-specific items
+  if(chief==='Urinary/bowel changes'){
+    if(pSex==='M') syms=syms.concat([{i:'💦',l:'Penile discharge'},{i:'🔴',l:'Penile redness/swelling'}]);
+    else if(pSex==='F') syms=syms.concat([{i:'💧',l:'Vaginal discharge'},{i:'🩸',l:'Vaginal bleeding'},{i:'😣',l:'Vaginal pain/irritation'}]);
+  }
+  const g=document.getElementById('sgrid');g.innerHTML='';
+  syms.forEach(s=>{g.appendChild(mkBtn(s.i,s.l,function(){togSec(this,s.l);}));});
+  document.getElementById('snum').textContent='0';goTo('s4');
+}
+function togSec(btn,lbl){
+  const sp=btn.querySelector('.sl');
+  if(sec.has(lbl)){sec.delete(lbl);btn.classList.remove('sel');if(sp)sp.style.color='#2a1010';}
+  else{sec.add(lbl);btn.classList.add('sel');if(sp)sp.style.color='#fff';}
+  document.getElementById('snum').textContent=sec.size;
+}
+function toTests(){
+  rTests={};aTests=new Set();
+  const all=[chief,...sec];
+  const hasResp=all.some(s=>RESP.includes(s));
+  const hasUTI=all.some(s=>UTI_C.includes(s)||UTI_S.includes(s));
+  const femAbd=pSex==='F'&&all.some(s=>['Abdominal pain','Back pain','Cramping','Nausea','Vomiting','Diarrhea','Pelvic pain','Vaginal discharge','Vaginal bleeding','Urinary/bowel changes'].includes(s));
+
+  // Respiratory tests
+  if(hasResp){
+    rTests.covidflu=true; rTests.strep=true; rTests.rsv=true;
+    aTests.add('covidflu'); aTests.add('strep');
+    if(pAge<=2||pAge>=65) aTests.add('rsv');
+  }
+
+  // UA
+  if(hasUTI||femAbd){rTests.ua=true;aTests.add('ua');}
+
+  // EKG logic
+  // Cardiac chiefs (illness)
+  const cardiacChief = CARDIAC_C.includes(chief);
+  // Injury chiefs that warrant EKG
+  const cardiacInjuryChief = ['Chest injury','Chest pain/pressure'].includes(chief);
+  // Respiratory secondary symptoms that are illness-driven (not cardiac)
+  const respSecondary = ['Cough','Sore throat','Runny nose','Congestion','Fever','Chills','Body aches','Sneezing'];
+  // "Difficulty breathing" without a respiratory chief or respiratory secondary = cardiac concern
+  const hasDiffBreathing = sec.has('Difficulty breathing') || sec.has('Shortness of breath') || sec.has('Difficulty breathing');
+  const breathingIsCardiac = hasDiffBreathing && !RESP_CHIEFS.includes(chief) && !respSecondary.some(s=>sec.has(s));
+  // Sweating without respiratory context
+  const hasSweating = sec.has('Sweating') && !RESP_CHIEFS.includes(chief);
+  // Core cardiac secondary symptoms — always warrant EKG regardless of resp status
+  const hardCardiacSec = ['Left arm pain','Jaw/neck pain','Palpitations','Chest tightness'].some(s=>sec.has(s));
+  // Softer cardiac secondary — only trigger if no respiratory chief
+  const softCardiacSec = !RESP_CHIEFS.includes(chief) && ['Dizziness','Fainting','Nausea','Back pain','Shoulder pain'].some(s=>sec.has(s));
+  // Chest injury + any concerning secondary = EKG
+  const chestInjuryWithSec = cardiacInjuryChief && (sec.has('Pain')||sec.has('Dizziness')||sec.has('Difficulty breathing')||sec.has('Shortness of breath')||sec.has('Palpitations')||sec.has('Fainting')||sec.has('Sweating')||sec.size>0);
+
+  if(cardiacChief||cardiacInjuryChief||hardCardiacSec||breathingIsCardiac||hasSweating||chestInjuryWithSec||(softCardiacSec&&!hasResp)){
+    rTests.ekg=true;aTests.add('ekg');
+  }
+
+  // X-Ray: certain injury chiefs
+  if(XRAY_CHIEFS.includes(chief)){
+    rTests.xray=true; aTests.add('xray');
+    TESTS.xray.nameOverride=XRAY_NAMED[chief]||null;
+    // Pregnancy test: female, age 13–55, getting X-Ray
+    if(pSex==='F'&&pAge>=13&&pAge<=55){
+      rTests.pregua=true; aTests.add('pregua');
+    }
+  }
+
+  renderTests();goTo('s5');
+}
+function renderTests(){
+  const bd=document.getElementById('tbody');bd.innerHTML='';
+  const keys=Object.keys(rTests);
+  if(!keys.length){
+    bd.innerHTML='<div style="text-align:center;padding:40px 20px;"><div style="font-size:40px;margin-bottom:12px;">✅</div><div style="font-size:16px;font-weight:700;color:#333;">No tests recommended</div><div style="font-size:13px;color:#666;margin-top:8px;line-height:1.6;">Based on your symptoms, no laboratory tests are needed right now. Your care team may order tests after evaluation.</div></div>';
+    return;
+  }
+  const w=document.createElement('div');w.className='warn';
+  w.innerHTML='<span style="font-size:20px;flex-shrink:0;">⚠️</span><div><span style="font-size:13px;font-weight:700;color:#7a5000;display:block;">Highly recommended based on your symptoms</span><span style="font-size:12px;color:#7a5000;line-height:1.5;">Tests are pre-selected. Tap any test to decline it.</span></div>';
+  bd.appendChild(w);
+  keys.forEach(k=>{
+    const t=TESTS[k],acc=aTests.has(k);
+    const displayName=t.nameOverride||t.name;
+    const c=document.createElement('div');c.className='tc '+(acc?'acc':'dec');
+    const insNote=t.ins?'<div style="font-size:11px;color:'+(acc?'#7a5000':'#999')+';margin-top:5px;line-height:1.4;font-style:italic;">'+t.ins+'</div>':'';
+    c.innerHTML='<div style="font-size:28px;flex-shrink:0;margin-top:2px;">'+t.icon+'</div>'
+      +'<div style="flex:1;">'
+        +'<div style="font-size:15px;font-weight:700;color:'+(acc?'#1a4d2e':'#555')+';">'+displayName+'</div>'
+        +'<div style="font-size:12px;color:'+(acc?'#2d6a4f':'#888')+';margin-top:3px;line-height:1.4;">'+t.desc+'</div>'
+        +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">'
+          +'<div class="stag"><span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:'+(acc?'#c0000a':'#888')+';">Sample: </span>'
+          +'<span style="font-size:12px;font-weight:700;color:'+(acc?'#c0000a':'#888')+';">'+t.sample+'</span></div>'
+          +'<span class="ts">'+(acc?'✓ Accepted':'✗ Declined — tap to accept')+'</span>'
+        +'</div>'
+        +insNote
+      +'</div>';
+    c.onclick=()=>{if(aTests.has(k))aTests.delete(k);else aTests.add(k);renderTests();};
+    bd.appendChild(c);
+  });
+}
+function toConfirm(){
+  document.getElementById('cc').innerHTML='<span class="ctag-p"><span style="font-size:13px;font-weight:700;color:#fff;">'+chief+'</span></span>';
+  const se=document.getElementById('cs');se.innerHTML='';
+  if(!sec.size){document.getElementById('sl2').style.display='none';se.innerHTML='<span style="font-size:13px;color:#888;font-style:italic;">None reported</span>';}
+  else{document.getElementById('sl2').style.display='block';sec.forEach(s=>{const t=document.createElement('span');t.className='ctag-s';t.innerHTML='<span style="font-size:12px;font-weight:600;color:#145a32;">'+s+'</span>';se.appendChild(t);});}
+  const te=document.getElementById('ct');te.innerHTML='';
+  if(!aTests.size){document.getElementById('tl').style.display='none';te.innerHTML='<span style="font-size:13px;color:#888;font-style:italic;">None accepted</span>';}
+  else{document.getElementById('tl').style.display='block';aTests.forEach(k=>{const t=document.createElement('span');t.className='ctag-t';const dn=TESTS[k].nameOverride||TESTS[k].name;t.innerHTML='<span style="font-size:12px;font-weight:600;color:#145a32;">'+TESTS[k].icon+' '+dn+'</span>';te.appendChild(t);});}
+
+  // Build MA summary card
+  const painColors=['#2e8b57','#4a9e40','#6eb030','#96b820','#c8c010','#e8a010','#e07810','#d85010','#cc2808','#c0000a','#8b0000'];
+  const painColor=painScore>=0?painColors[painScore]:'#aaa';
+  const testList=aTests.size?Array.from(aTests).map(k=>TESTS[k].nameOverride||TESTS[k].name).join(', '):'None';
+  const secArr=Array.from(sec);
+  const secList=secArr.length?secArr.slice(0,5).join(', ')+(secArr.length>5?' (+more)':''):'None';
+  document.getElementById('ma-summary').innerHTML=
+    '<div><span style="color:#e88888;font-weight:700;">Patient: </span>'+pName+' &nbsp;|&nbsp; <span style="color:#e88888;font-weight:700;">Age: </span>'+(pAge||'?')+' &nbsp;|&nbsp; <span style="color:#e88888;font-weight:700;">Sex: </span>'+(pSex==='M'?'Male':pSex==='F'?'Female':'Other')+'</div>'
+    +'<div><span style="color:#e88888;font-weight:700;">Chief: </span>'+chief+'</div>'
+    +'<div><span style="color:#e88888;font-weight:700;">Symptoms: </span>'+secList+'</div>'
+    +'<div><span style="color:#e88888;font-weight:700;">Onset: </span>'+(symptomDuration||'Not selected')+'</div>'
+    +'<div><span style="color:#e88888;font-weight:700;">Pain/severity: </span><span style="color:'+painColor+';font-weight:800;">'+(painScore>=0?painScore+' / 10  —  '+PAIN_LABELS[painScore]:'Not selected')+'</span></div>'
+    +'<div style="border-top:1px solid #4a1010;margin-top:6px;padding-top:6px;"><span style="color:#e88888;font-weight:700;">Tests to prep: </span>'+testList+'</div>';
+
+  goTo('s6');
+}
+function restart(){
+  pName='';pSex='';pAge=0;vType='';chief='';sec=new Set();rTests={};aTests=new Set();emergSelected=new Set();painScore=-1;symptomDuration='';
+  document.getElementById('fd-name').value='';
+  document.getElementById('fd-dob').value='';
+  document.getElementById('fd-age').value='';
+  ['M','F','O'].forEach(x=>{const b=document.getElementById('sx-'+x);b.style.background='#fff';b.style.color='#2a1010';b.style.borderColor='#ddd0d0';});
+  goTo('s0');
+}
+</script>
+</body>
+</html>
